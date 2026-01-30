@@ -90,16 +90,6 @@ public class RobotInMazeLevel : MonoBehaviour
 			throw new RuntimeException($"Invalid move {move}");
 	}
 
-	public object C(object[] _)
-	{
-		return Col;
-	}
-
-	public object R(object[] _)
-	{
-		return Row;
-	}
-
 	public object MoveUp(object[] _)
 	{
 		moves.Enqueue(Move.Up);

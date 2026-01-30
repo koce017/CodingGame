@@ -1,0 +1,32 @@
+/*
+ * GOAL: Help the robot find the exit from the labyrinth.
+ * 
+ * The following variables and functions are avaliable to the player: 
+ *
+ * int START_COL;
+ * int START_ROW;
+
+ * int EXIT_COL;
+ * int EXIT_ROW;
+ 
+ * int LEVEL_WIDTH;
+ * int LEVEL_HEIGHT;
+ *
+ * void move_up();
+ * void move_down();
+ * void move_left();
+ * void move_right();
+ *
+ * string get_tile(int col, int row);
+ *
+ * void print(any message);
+ *
+ * void global_set(string name, any value);
+ * void global_unset(string name);
+ * bool global_check(string name);
+ * any global_get(string name);
+ */
+
+void main()
+{
+}

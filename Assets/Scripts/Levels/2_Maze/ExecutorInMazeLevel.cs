@@ -30,14 +30,14 @@ public class ExecutorInMazeLevel : Executor
     {
         var b = new BuiltinBag();
 
+        b.RegisterVariable(PigeonType.Int, "START_ROW", true, robot.Row);
+        b.RegisterVariable(PigeonType.Int, "START_COL", true, robot.Col);
+        
         b.RegisterVariable(PigeonType.Int, "EXIT_COL", true, levelLoader.Maze.Exit.x);
         b.RegisterVariable(PigeonType.Int, "EXIT_ROW", true, levelLoader.Maze.Exit.y);
 
         b.RegisterVariable(PigeonType.Int, "LEVEL_WIDTH", true, levelLoader.Maze.W);
         b.RegisterVariable(PigeonType.Int, "LEVEL_HEIGHT", true, levelLoader.Maze.H);
-
-        b.RegisterFunction(PigeonType.Int, "row", robot.R);
-        b.RegisterFunction(PigeonType.Int, "col", robot.C);
 
         b.RegisterFunction(PigeonType.Void, "move_up", robot.MoveUp);
         b.RegisterFunction(PigeonType.Void, "move_down", robot.MoveDown);

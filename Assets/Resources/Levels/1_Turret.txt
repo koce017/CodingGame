@@ -1,0 +1,19 @@
+/*
+ * GOAL: Destroy all robots before they reach the turret.
+ *
+ * The following variables and functions are avaliable to the player:
+ *
+ * float TURRET_X;
+ * float TURRET_Y;
+ *
+ * int ROBOT_COUNT; 
+ * float robot_x(int robotIndex);
+ * float robot_y(int robotIndex);
+ * void shoot(int robotIndex);
+ *
+ * void print(any message);
+ */
+
+void main()
+{
+}

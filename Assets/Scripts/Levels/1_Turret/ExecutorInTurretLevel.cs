@@ -31,13 +31,12 @@ public class ExecutorInTurretLevel : Executor
     {
         var b = new BuiltinBag();
 
-        b.RegisterFunction(PigeonType.Float, "x", turret.X);
-        b.RegisterFunction(PigeonType.Float, "y", turret.Y);
-
-        b.RegisterFunction(PigeonType.Int, "robot_count", turret.RobotCount);
+        b.RegisterVariable(PigeonType.Float, "TURRET_X", true, turret.transform.position.x);
+        b.RegisterVariable(PigeonType.Float, "TURRET_Y", true, turret.transform.position.y);
+        b.RegisterVariable(PigeonType.Int, "ROBOT_COUNT", true, turret.RobotCount());
+        
         b.RegisterFunction(PigeonType.Float, "robot_x", turret.RobotX, PigeonType.Int);
         b.RegisterFunction(PigeonType.Float, "robot_y", turret.RobotX, PigeonType.Int);
-        
         b.RegisterFunction(PigeonType.Void, "shoot", turret.Shoot, PigeonType.Int);
         
         b.RegisterFunction(PigeonType.Float, "sqrt", Sqrt, PigeonType.Float);

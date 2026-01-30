@@ -74,16 +74,6 @@ public class Turret : MonoBehaviour
         ++killedRobots;
     }
 
-    public object X(object[] _)
-    {
-        return transform.position.x;
-    }
-
-    public object Y(object[] _)
-    {
-        return transform.position.z;
-    }
-
     public object RobotX(object[] args)
     {
         return robots[(int)args[0]].transform.position.x;
@@ -94,7 +84,7 @@ public class Turret : MonoBehaviour
         return robots[(int)args[0]].transform.position.y;
     }
 
-    public object RobotCount(object[] args)
+    public int RobotCount()
     {
         return robots.Length;
     }
