@@ -11,7 +11,7 @@ public class PigeonCodeEditor : MonoBehaviour
 
     void Awake()
     {
-        playButton = FindFirstObjectByType<PlayButton>();
+        playButton = FindAnyObjectByType<PlayButton>();
         freeCam = Camera.main.GetComponent<FreeCam>();
         inGameCodeEditor = GetComponent<InGameCodeEditor.CodeEditor>();
         Code = Resources.Load<TextAsset>($"Levels/{SceneManager.GetActiveScene().name}").text;

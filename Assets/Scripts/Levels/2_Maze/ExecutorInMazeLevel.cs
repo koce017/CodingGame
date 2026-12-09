@@ -23,7 +23,7 @@ public class ExecutorInMazeLevel : Executor
     {
         base.Stop();
         globals.Clear();
-        Destroy(FindFirstObjectByType<RobotInMazeLevel>().gameObject);
+        Destroy(FindAnyObjectByType<RobotInMazeLevel>().gameObject);
     }
 
     internal void StartExecution(RobotInMazeLevel robot)

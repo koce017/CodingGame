@@ -1,9 +1,4 @@
-﻿#if UNITY_EDITOR || UNITY_STANDALONE
-// Unity's Text component doesn't render <b> tag correctly on mobile devices
-#define USE_BOLD_COMMAND_SIGNATURES
-#endif
-
-using UnityEngine;
+﻿using UnityEngine;
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -11,7 +6,7 @@ using System.Globalization;
 using System.Reflection;
 using System.Text;
 using Object = UnityEngine.Object;
-#if UNITY_EDITOR && UNITY_2021_1_OR_NEWER
+#if UNITY_EDITOR
 using SystemInfo = UnityEngine.Device.SystemInfo; // To support Device Simulator on Unity 2021.1+
 #endif
 
@@ -54,6 +49,9 @@ namespace IngameDebugConsole
 	{
 		public delegate bool ParseFunction( string input, out object output );
 
+		public delegate void CommandExecutedDelegate( string command, object[] parameters );
+		public static event CommandExecutedDelegate OnCommandExecuted;
+
 		// All the commands
 		private static readonly List<ConsoleMethodInfo> methods = new List<ConsoleMethodInfo>();
 		private static readonly List<ConsoleMethodInfo> matchingMethods = new List<ConsoleMethodInfo>( 4 );
@@ -85,12 +83,10 @@ namespace IngameDebugConsole
 			{ typeof( RectOffset ), ParseRectOffset },
 			{ typeof( Bounds ), ParseBounds },
 			{ typeof( GameObject ), ParseGameObject },
-#if UNITY_2017_2_OR_NEWER
 			{ typeof( Vector2Int ), ParseVector2Int },
 			{ typeof( Vector3Int ), ParseVector3Int },
 			{ typeof( RectInt ), ParseRectInt },
 			{ typeof( BoundsInt ), ParseBoundsInt },
-#endif
 		};
 
 		// All the readable names of accepted types
@@ -119,13 +115,21 @@ namespace IngameDebugConsole
 		private static readonly string[] inputDelimiters = new string[] { "\"\"", "''", "{}", "()", "[]" };
 
 		// CompareInfo used for case-insensitive command name comparison
-		private static readonly CompareInfo caseInsensitiveComparer = new CultureInfo( "en-US" ).CompareInfo;
+		internal static readonly CompareInfo caseInsensitiveComparer = new CultureInfo( "en-US" ).CompareInfo;
 
-		static DebugLogConsole()
+		[RuntimeInitializeOnLoadMethod( RuntimeInitializeLoadType.SubsystemRegistration )] // Configurable Enter Play Mode: https://docs.unity3d.com/Manual/DomainReloading.html
+		private static void ResetStatics()
 		{
+			methods.Clear();
+			OnCommandExecuted = null;
+
+#if !IDG_DISABLE_HELP_COMMAND
 			AddCommand( "help", "Prints all commands", LogAllCommands );
 			AddCommand<string>( "help", "Prints all matching commands", LogAllCommandsWithName );
+#endif
+#if IDG_ENABLE_HELPER_COMMANDS || IDG_ENABLE_SYSINFO_COMMAND
 			AddCommand( "sysinfo", "Prints system information", LogSystemInfo );
+#endif
 
 #if UNITY_EDITOR || !NETFX_CORE
 			// Find all [ConsoleMethod] functions
@@ -154,56 +158,80 @@ namespace IngameDebugConsole
 			};
 #endif
 
-#if UNITY_EDITOR || !NETFX_CORE
-			foreach( Assembly assembly in AppDomain.CurrentDomain.GetAssemblies() )
-#else
-			foreach( Assembly assembly in new Assembly[] { typeof( DebugLogConsole ).Assembly } ) // On UWP, at least search this plugin's Assembly for console methods
+            foreach (Assembly assembly in GetAllAssemblies() ?? new Assembly[] { typeof(DebugLogConsole).Assembly }) // On UWP, at least search this plugin's Assembly for console methods
+            {
+#if (NET_4_6 || NET_STANDARD_2_0) && (UNITY_EDITOR || !NETFX_CORE)
+                if (assembly.IsDynamic)
+                    continue;
 #endif
+
+
+#if UNITY_EDITOR || !NETFX_CORE
+                string assemblyName = assembly.GetName().Name;
+                bool ignoreAssembly = false;
+                for (int i = 0; i < ignoredAssemblies.Length; i++)
+                {
+                    if (caseInsensitiveComparer.IsPrefix(assemblyName, ignoredAssemblies[i], CompareOptions.IgnoreCase))
+                    {
+                        ignoreAssembly = true;
+                        break;
+                    }
+                }
+
+                if (ignoreAssembly)
+                    continue;
+#endif
+
+                SearchAssemblyForConsoleMethods(assembly);
+            }
+		}
+
+		public static void SearchAssemblyForConsoleMethods( Assembly assembly )
+		{
+			try
 			{
-#if( NET_4_6 || NET_STANDARD_2_0 ) && ( UNITY_EDITOR || !NETFX_CORE )
-				if( assembly.IsDynamic )
-					continue;
-#endif
-
-				string assemblyName = assembly.GetName().Name;
-
-#if UNITY_EDITOR || !NETFX_CORE
-				bool ignoreAssembly = false;
-				for( int i = 0; i < ignoredAssemblies.Length; i++ )
+				List<ConsoleAttribute> methods = new List<ConsoleAttribute>();
+				foreach( Type type in assembly.GetExportedTypes() )
 				{
-					if( caseInsensitiveComparer.IsPrefix( assemblyName, ignoredAssemblies[i], CompareOptions.IgnoreCase ) )
+					foreach( MethodInfo method in type.GetMethods( BindingFlags.Static | BindingFlags.Public | BindingFlags.DeclaredOnly ) )
 					{
-						ignoreAssembly = true;
-						break;
-					}
-				}
-
-				if( ignoreAssembly )
-					continue;
-#endif
-
-				try
-				{
-					foreach( Type type in assembly.GetExportedTypes() )
-					{
-						foreach( MethodInfo method in type.GetMethods( BindingFlags.Static | BindingFlags.Public | BindingFlags.DeclaredOnly ) )
+						foreach( ConsoleAttribute consoleAttribute in method.GetCustomAttributes( typeof(ConsoleAttribute), false ) )
 						{
-							foreach( object attribute in method.GetCustomAttributes( typeof( ConsoleMethodAttribute ), false ) )
-							{
-								ConsoleMethodAttribute consoleMethod = attribute as ConsoleMethodAttribute;
-								if( consoleMethod != null )
-									AddCommand( consoleMethod.Command, consoleMethod.Description, method, null, consoleMethod.ParameterNames );
-							}
+							consoleAttribute.SetMethod(method);
+							methods.Add(consoleAttribute);
 						}
 					}
 				}
-				catch( NotSupportedException ) { }
-				catch( System.IO.FileNotFoundException ) { }
-				catch( Exception e )
+
+				methods.Sort((a, b) => a.Order.CompareTo(b.Order));
+				for (int i = 0; i < methods.Count; i++)
 				{
-					Debug.LogError( "Couldn't search assembly for [ConsoleMethod] attributes: " + assemblyName + "\n" + e.ToString() );
+					methods[i].Load();
 				}
 			}
+			catch( NotSupportedException ) { }
+			catch( System.IO.FileNotFoundException ) { }
+			catch( ReflectionTypeLoadException ) { }
+			catch( Exception e )
+			{
+				Debug.LogError( "Couldn't search assembly for [ConsoleMethod] attributes: " + assembly.GetName().Name + "\n" + e.ToString() );
+			}
+		}
+
+        public static IReadOnlyList<Assembly> GetAllAssemblies()
+        {
+#if UNITY_6000_4_OR_NEWER
+            return UnityEngine.Assemblies.CurrentAssemblies.GetLoadedAssemblies();
+#elif UNITY_EDITOR || !NETFX_CORE
+            return AppDomain.CurrentDomain.GetAssemblies();
+#else
+            return null;
+#endif
+        }
+
+		public static List<ConsoleMethodInfo> GetAllCommands()
+		{
+			return methods;
 		}
 
 		// Logs the list of available commands
@@ -229,10 +257,7 @@ namespace IngameDebugConsole
 
 			// After typing help, the log that lists all the commands should automatically be expanded for better UX
 			if( DebugLogManager.Instance )
-			{
-				DebugLogManager.Instance.ExpandLatestPendingLog();
-				DebugLogManager.Instance.StripStackTraceFromLatestPendingLog();
-			}
+				DebugLogManager.Instance.AdjustLatestPendingLog( true, true );
 		}
 
 		// Logs the list of available commands that are either equal to commandName or contain commandName as substring
@@ -263,10 +288,7 @@ namespace IngameDebugConsole
 				Debug.Log( stringBuilder.ToString() );
 
 				if( DebugLogManager.Instance )
-				{
-					DebugLogManager.Instance.ExpandLatestPendingLog();
-					DebugLogManager.Instance.StripStackTraceFromLatestPendingLog();
-				}
+					DebugLogManager.Instance.AdjustLatestPendingLog( true, true );
 			}
 		}
 
@@ -286,24 +308,16 @@ namespace IngameDebugConsole
 			stringBuilder.Append( "Temporary Cache Path: " ).Append( Application.temporaryCachePath ).Append( "\n" );
 			stringBuilder.Append( "Device ID: " ).Append( SystemInfo.deviceUniqueIdentifier ).Append( "\n" );
 			stringBuilder.Append( "Max Texture Size: " ).Append( SystemInfo.maxTextureSize ).Append( "\n" );
-#if UNITY_5_6_OR_NEWER
 			stringBuilder.Append( "Max Cubemap Size: " ).Append( SystemInfo.maxCubemapSize ).Append( "\n" );
-#endif
 			stringBuilder.Append( "Accelerometer: " ).Append( SystemInfo.supportsAccelerometer ? "supported\n" : "not supported\n" );
 			stringBuilder.Append( "Gyro: " ).Append( SystemInfo.supportsGyroscope ? "supported\n" : "not supported\n" );
 			stringBuilder.Append( "Location Service: " ).Append( SystemInfo.supportsLocationService ? "supported\n" : "not supported\n" );
-#if !UNITY_2019_1_OR_NEWER
-			stringBuilder.Append( "Image Effects: " ).Append( SystemInfo.supportsImageEffects ? "supported\n" : "not supported\n" );
-			stringBuilder.Append( "RenderToCubemap: " ).Append( SystemInfo.supportsRenderToCubemap ? "supported\n" : "not supported\n" );
-#endif
 			stringBuilder.Append( "Compute Shaders: " ).Append( SystemInfo.supportsComputeShaders ? "supported\n" : "not supported\n" );
 			stringBuilder.Append( "Shadows: " ).Append( SystemInfo.supportsShadows ? "supported\n" : "not supported\n" );
 			stringBuilder.Append( "Instancing: " ).Append( SystemInfo.supportsInstancing ? "supported\n" : "not supported\n" );
 			stringBuilder.Append( "Motion Vectors: " ).Append( SystemInfo.supportsMotionVectors ? "supported\n" : "not supported\n" );
 			stringBuilder.Append( "3D Textures: " ).Append( SystemInfo.supports3DTextures ? "supported\n" : "not supported\n" );
-#if UNITY_5_6_OR_NEWER
 			stringBuilder.Append( "3D Render Textures: " ).Append( SystemInfo.supports3DRenderTextures ? "supported\n" : "not supported\n" );
-#endif
 			stringBuilder.Append( "2D Array Textures: " ).Append( SystemInfo.supports2DArrayTextures ? "supported\n" : "not supported\n" );
 			stringBuilder.Append( "Cubemap Array Textures: " ).Append( SystemInfo.supportsCubemapArrayTextures ? "supported" : "not supported" );
 
@@ -311,10 +325,7 @@ namespace IngameDebugConsole
 
 			// After typing sysinfo, the log that lists system information should automatically be expanded for better UX
 			if( DebugLogManager.Instance )
-			{
-				DebugLogManager.Instance.ExpandLatestPendingLog();
-				DebugLogManager.Instance.StripStackTraceFromLatestPendingLog();
-			}
+				DebugLogManager.Instance.AdjustLatestPendingLog( true, true );
 		}
 
 		private static StringBuilder AppendSysInfoIfPresent( this StringBuilder sb, string info, string postfix = null )
@@ -430,7 +441,7 @@ namespace IngameDebugConsole
 			AddCommand( command, description, method, instance, parameterNames );
 		}
 
-		private static void AddCommand( string command, string description, MethodInfo method, object instance, string[] parameterNames )
+		internal static void AddCommand( string command, string description, MethodInfo method, object instance, string[] parameterNames )
 		{
 			if( string.IsNullOrEmpty( command ) )
 			{
@@ -518,9 +529,7 @@ namespace IngameDebugConsole
 			StringBuilder methodSignature = new StringBuilder( 256 );
 			string[] parameterSignatures = new string[parameterTypes.Length];
 
-#if USE_BOLD_COMMAND_SIGNATURES
 			methodSignature.Append( "<b>" );
-#endif
 			methodSignature.Append( command );
 
 			if( parameterTypes.Length > 0 )
@@ -540,9 +549,7 @@ namespace IngameDebugConsole
 				}
 			}
 
-#if USE_BOLD_COMMAND_SIGNATURES
 			methodSignature.Append( "</b>" );
-#endif
 
 			if( !string.IsNullOrEmpty( description ) )
 				methodSignature.Append( ": " ).Append( description );
@@ -589,21 +596,30 @@ namespace IngameDebugConsole
 		}
 
 		// Returns the first command that starts with the entered argument
-		public static string GetAutoCompleteCommand( string commandStart )
+		public static string GetAutoCompleteCommand( string commandStart, string previousSuggestion )
 		{
-			int commandIndex = FindCommandIndex( commandStart );
+			int commandIndex = FindCommandIndex( !string.IsNullOrEmpty( previousSuggestion ) ? previousSuggestion : commandStart );
 			if( commandIndex < 0 )
-				commandIndex = ~commandIndex;
-
-			string result = null;
-			for( int i = commandIndex; i >= 0 && caseInsensitiveComparer.IsPrefix( methods[i].command, commandStart, CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace ); i-- )
-				result = methods[i].command;
-
-			if( result == null )
 			{
-				for( int i = commandIndex + 1; i < methods.Count && caseInsensitiveComparer.IsPrefix( methods[i].command, commandStart, CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace ); i++ )
-					result = methods[i].command;
+				commandIndex = ~commandIndex;
+				return ( commandIndex < methods.Count && caseInsensitiveComparer.IsPrefix( methods[commandIndex].command, commandStart, CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace ) ) ? methods[commandIndex].command : null;
 			}
+
+			// Find the next command that starts with commandStart and is different from previousSuggestion
+			for( int i = commandIndex + 1; i < methods.Count; i++ )
+			{
+				if( caseInsensitiveComparer.Compare( methods[i].command, previousSuggestion, CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace ) == 0 )
+					continue;
+				else if( caseInsensitiveComparer.IsPrefix( methods[i].command, commandStart, CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace ) )
+					return methods[i].command;
+				else
+					break;
+			}
+
+			// Couldn't find a command that follows previousSuggestion and satisfies commandStart, loop back to the beginning of the autocomplete suggestions
+			string result = null;
+			for( int i = commandIndex - 1; i >= 0 && caseInsensitiveComparer.IsPrefix( methods[i].command, commandStart, CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace ); i-- )
+				result = methods[i].command;
 
 			return result;
 		}
@@ -683,10 +699,7 @@ namespace IngameDebugConsole
 
 					// The log that lists method signature(s) for this command should automatically be expanded for better UX
 					if( DebugLogManager.Instance )
-					{
-						DebugLogManager.Instance.ExpandLatestPendingLog();
-						DebugLogManager.Instance.StripStackTraceFromLatestPendingLog();
-					}
+						DebugLogManager.Instance.AdjustLatestPendingLog( true, true );
 				}
 
 				return;
@@ -742,6 +755,9 @@ namespace IngameDebugConsole
 					else
 						Debug.Log( "Returned: " + result.ToString() );
 				}
+
+				if( OnCommandExecuted != null )
+					OnCommandExecuted( methodToExecute.command, parameters );
 			}
 		}
 
@@ -1112,7 +1128,7 @@ namespace IngameDebugConsole
 		public static bool ParseFloat( string input, out object output )
 		{
 			float value;
-			bool result = float.TryParse( !input.EndsWith( "f", StringComparison.OrdinalIgnoreCase ) ? input : input.Substring( 0, input.Length - 1 ), out value );
+			bool result = float.TryParse( !input.EndsWith( "f", StringComparison.OrdinalIgnoreCase ) ? input : input.Substring( 0, input.Length - 1 ), NumberStyles.Float, CultureInfo.InvariantCulture, out value );
 
 			output = value;
 			return result;
@@ -1121,7 +1137,7 @@ namespace IngameDebugConsole
 		public static bool ParseDouble( string input, out object output )
 		{
 			double value;
-			bool result = double.TryParse( !input.EndsWith( "f", StringComparison.OrdinalIgnoreCase ) ? input : input.Substring( 0, input.Length - 1 ), out value );
+			bool result = double.TryParse( !input.EndsWith( "f", StringComparison.OrdinalIgnoreCase ) ? input : input.Substring( 0, input.Length - 1 ), NumberStyles.Float, CultureInfo.InvariantCulture, out value );
 
 			output = value;
 			return result;
@@ -1130,7 +1146,7 @@ namespace IngameDebugConsole
 		public static bool ParseDecimal( string input, out object output )
 		{
 			decimal value;
-			bool result = decimal.TryParse( !input.EndsWith( "f", StringComparison.OrdinalIgnoreCase ) ? input : input.Substring( 0, input.Length - 1 ), out value );
+			bool result = decimal.TryParse( !input.EndsWith( "f", StringComparison.OrdinalIgnoreCase ) ? input : input.Substring( 0, input.Length - 1 ), NumberStyles.Float, CultureInfo.InvariantCulture, out value );
 
 			output = value;
 			return result;
@@ -1181,7 +1197,6 @@ namespace IngameDebugConsole
 			return ParseVector( input, typeof( Bounds ), out output );
 		}
 
-#if UNITY_2017_2_OR_NEWER
 		public static bool ParseVector2Int( string input, out object output )
 		{
 			return ParseVector( input, typeof( Vector2Int ), out output );
@@ -1201,7 +1216,6 @@ namespace IngameDebugConsole
 		{
 			return ParseVector( input, typeof( BoundsInt ), out output );
 		}
-#endif
 
 		public static bool ParseGameObject( string input, out object output )
 		{
@@ -1448,7 +1462,6 @@ namespace IngameDebugConsole
 
 				output = new Bounds( center, size );
 			}
-#if UNITY_2017_2_OR_NEWER
 			else if( vectorType == typeof( Vector3Int ) )
 			{
 				Vector3Int result = Vector3Int.zero;
@@ -1494,7 +1507,6 @@ namespace IngameDebugConsole
 
 				output = new BoundsInt( center, size );
 			}
-#endif
 			else
 			{
 				output = null;

@@ -9,8 +9,8 @@ public class ExecutorInTurretLevel : Executor
 
     private void Awake()
     {
-        turret = FindFirstObjectByType<Turret>();
-        robots = FindObjectsByType<RobotInTurretLevel>(FindObjectsSortMode.None);
+        turret = FindAnyObjectByType<Turret>();
+        robots = FindObjectsByType<RobotInTurretLevel>();
     }
 
     internal override void Run()

@@ -21,8 +21,8 @@ public class Turret : MonoBehaviour
     void Start()
     {
         lastShoot = Time.time;
-        robots = FindObjectsByType<RobotInTurretLevel>(FindObjectsSortMode.None);
-        executor = FindFirstObjectByType<ExecutorInTurretLevel>();
+        robots = FindObjectsByType<RobotInTurretLevel>();
+        executor = FindAnyObjectByType<ExecutorInTurretLevel>();
     }
 
     void Update()

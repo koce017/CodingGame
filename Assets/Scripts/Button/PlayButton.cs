@@ -7,8 +7,8 @@ public class PlayButton : MonoBehaviour
 
     private void Awake()
     {
-        executor = FindFirstObjectByType<Executor>();
-        stopButton = FindFirstObjectByType<StopButton>(FindObjectsInactive.Include);
+        executor = FindAnyObjectByType<Executor>();
+        stopButton = FindAnyObjectByType<StopButton>(FindObjectsInactive.Include);
     }
 
     public void OnClick()

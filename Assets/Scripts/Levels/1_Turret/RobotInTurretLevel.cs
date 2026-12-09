@@ -15,8 +15,8 @@ public class RobotInTurretLevel : MonoBehaviour
     {
         spawnPosition = transform.position;
         animator = GetComponent<Animator>();
-        turret = FindFirstObjectByType<Turret>();
-        executor = FindFirstObjectByType<Executor>();
+        turret = FindAnyObjectByType<Turret>();
+        executor = FindAnyObjectByType<Executor>();
     }
 
     private void Update()

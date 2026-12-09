@@ -1,6 +1,6 @@
 fileFormatVersion: 2
-guid: 4b53767ec4f910e4a9876cbe77d57968
-timeCreated: 1498727312
+guid: aa23dd530e9f98c4cb0766404fc0e755
+timeCreated: 1626377683
 licenseType: Store
 PluginImporter:
   serializedVersion: 2
@@ -24,10 +24,23 @@ PluginImporter:
           DefaultValueInitialized: true
     data:
       first:
-        iPhone: iOS
+        Facebook: WebGL
+      second:
+        enabled: 1
+        settings: {}
+    data:
+      first:
+        WebGL: WebGL
       second:
         enabled: 1
         settings: {}
   userData: 
   assetBundleName: 
   assetBundleVariant: 
+AssetOrigin:
+  serializedVersion: 1
+  productId: 68068
+  packageName: In-game Debug Console
+  packageVersion: 1.9.1
+  assetPath: Assets/Plugins/IngameDebugConsole/WebGL/IngameDebugConsole.jslib
+  uploadId: 1043554
