@@ -6,10 +6,10 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
-    path: Assets/Scenes/1_Turret.unity
+    path: Assets/Scenes/01 Turret.unity
     guid: 56d9f226aefd1c94aa8f325fe10952a7
   - enabled: 1
-    path: Assets/Scenes/2_Maze.unity
+    path: Assets/Scenes/02 Maze.unity
     guid: 9fc0d4010bbf28b4594072e72b8655ab
   - enabled: 1
     path: Assets/Scenes/Finale.unity

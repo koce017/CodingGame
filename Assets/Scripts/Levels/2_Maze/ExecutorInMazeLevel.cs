@@ -46,41 +46,11 @@ public class ExecutorInMazeLevel : Executor
 
         b.RegisterFunction(PigeonType.String, "get_tile", levelLoader.Maze.GetTile, PigeonType.Int, PigeonType.Int);
 
-        b.RegisterFunction(PigeonType.Void, "global_set", GlobalSet, PigeonType.String, PigeonType.Int);
-        b.RegisterFunction(PigeonType.Void, "global_set", GlobalSet, PigeonType.String, PigeonType.Float);
-        b.RegisterFunction(PigeonType.Void, "global_set", GlobalSet, PigeonType.String, PigeonType.String);
-        b.RegisterFunction(PigeonType.Void, "global_set", GlobalSet, PigeonType.String, PigeonType.Bool);
-        b.RegisterFunction(PigeonType.Void, "global_unset", GlobalUnset, PigeonType.String);
-        b.RegisterFunction(PigeonType.Bool, "global_check", GlobalCheck, PigeonType.String);
-        b.RegisterFunction(PigeonType.Any, "global_get", GlobalGet, PigeonType.String);
-
         b.RegisterFunction(PigeonType.Void, "print", Print, PigeonType.Int);
         b.RegisterFunction(PigeonType.Void, "print", Print, PigeonType.Float);
         b.RegisterFunction(PigeonType.Void, "print", Print, PigeonType.String);
         b.RegisterFunction(PigeonType.Void, "print", Print, PigeonType.Bool);
 
         Execute(new Interpreter(codeEditor.Code, b));
-    }
-    
-    public object GlobalSet(object[] args)
-    {
-        globals[(string)args[0]] = args[1];
-        return null;
-    }
-
-    public object GlobalCheck(object[] args)
-    {
-        return globals.ContainsKey((string)args[0]);
-    }
-
-    public object GlobalUnset(object[] args)
-    {
-        globals.Remove((string)args[0]);
-        return null;
-    }
-
-    public object GlobalGet(object[] args)
-    {
-        return globals[(string)args[0]];
     }
 }
