@@ -1,3 +1,4 @@
+using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -5,7 +6,6 @@ using UnityEngine.SceneManagement;
 public class Turret : MonoBehaviour
 {
     public Transform firePoint;
-    public GameObject bulletPrefab;
 
     private float lastShoot;
     private RobotInTurretLevel[] robots;
@@ -16,11 +16,14 @@ public class Turret : MonoBehaviour
 
     private Executor executor;
 
+    private LineRenderer lineRenderer;
+
     internal readonly float FireDelay = 1f;
 
     void Start()
     {
         lastShoot = Time.time;
+        lineRenderer = GetComponent<LineRenderer>();
         robots = FindObjectsByType<RobotInTurretLevel>();
         executor = FindAnyObjectByType<ExecutorInTurretLevel>();
     }
@@ -44,15 +47,27 @@ public class Turret : MonoBehaviour
 
         if (Time.time - lastShoot > FireDelay)
         {
-            transform.LookAt(currentTarget.transform.position);
-            var go = Instantiate(bulletPrefab, firePoint.position, firePoint.rotation);
-            var bullet = go.GetComponent<Bullet>();
-            bullet.Target = currentTarget;
-            bullet.Turret = this;
+            Shoot(currentTarget);
             lastShoot = Time.time;
             currentTarget = null;
         }
+    }
 
+    private void Shoot(RobotInTurretLevel target)
+    {
+        ++killedRobots;
+        transform.LookAt(target.transform.position);
+        lineRenderer.SetPosition(0, firePoint.position);
+        lineRenderer.SetPosition(1, new Vector3(target.transform.position.x, firePoint.position.y, target.transform.position.z));
+        StartCoroutine(ShootLaser());
+        target.gameObject.SetActive(false);
+    }
+
+    private IEnumerator ShootLaser()
+    {
+        lineRenderer.enabled = true;
+        yield return new WaitForSeconds(0.1f);
+        lineRenderer.enabled = false;
     }
 
     private void Success()
@@ -67,11 +82,6 @@ public class Turret : MonoBehaviour
         targets.Clear();
         killedRobots = 0;
         gameObject.SetActive(true);
-    }
-
-    public void RegisterKill()
-    {
-        ++killedRobots;
     }
 
     public object RobotX(object[] args)

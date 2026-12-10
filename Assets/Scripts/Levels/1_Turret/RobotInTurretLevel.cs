@@ -29,7 +29,7 @@ public class RobotInTurretLevel : MonoBehaviour
         transform.LookAt(turret.transform.position);
         transform.position = Vector3.MoveTowards(transform.position, turret.transform.position, speed * Time.deltaTime);
 
-        if (Vector3.Distance(transform.position, turret.transform.position) < 0.001f)
+        if (Vector3.Distance(transform.position, turret.transform.position) < 10f)
         {
             gameObject.SetActive(false);
             turret.gameObject.SetActive(false);
