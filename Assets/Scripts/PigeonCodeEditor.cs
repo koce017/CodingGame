@@ -3,7 +3,6 @@ using UnityEngine.SceneManagement;
 
 public class PigeonCodeEditor : MonoBehaviour
 {
-    private FreeCam freeCam;
     private PlayButton playButton;
     private InGameCodeEditor.CodeEditor inGameCodeEditor;
     
@@ -12,7 +11,6 @@ public class PigeonCodeEditor : MonoBehaviour
     void Awake()
     {
         playButton = FindAnyObjectByType<PlayButton>();
-        freeCam = Camera.main.GetComponent<FreeCam>();
         inGameCodeEditor = GetComponent<InGameCodeEditor.CodeEditor>();
         Code = Resources.Load<TextAsset>($"Levels/{SceneManager.GetActiveScene().name}").text;
         gameObject.SetActive(false);
@@ -20,7 +18,6 @@ public class PigeonCodeEditor : MonoBehaviour
 
     void OnEnable()
     {
-        freeCam.enabled = false;
         playButton.gameObject.SetActive(false);
         inGameCodeEditor.Text = Code;
         inGameCodeEditor.InputField.Select();
@@ -28,7 +25,6 @@ public class PigeonCodeEditor : MonoBehaviour
 
     void OnDisable()
     {
-        freeCam.enabled = true;
         playButton.gameObject.SetActive(true);
     }
 }
