@@ -51,9 +51,6 @@ public class RobotInMazeLevel : MonoBehaviour
 			currentTarget.Calculate();
 		}
 
-		if (animator.GetBool("Open_Anim") && animator.GetCurrentAnimatorStateInfo(0).normalizedTime <= 0.8f)
-			return;
-
 		animator.SetBool("Walk_Anim", true);
 
 		if (!currentTarget.RotateRobot())
@@ -84,6 +81,7 @@ public class RobotInMazeLevel : MonoBehaviour
 			_ => new Vector2Int(Col + 1, Row),
 		};
 	}
+
 	private void ValidateMove(RobotTarget robotTarget, Move move)
 	{
 		if (robotTarget.Col() < 0 || robotTarget.Col() >= mazeLoader.Maze.W || robotTarget.Row() < 0 || robotTarget.Row() >= mazeLoader.Maze.H || mazeLoader.Maze.Tiles[robotTarget.Row(), robotTarget.Col()] == "Wall")

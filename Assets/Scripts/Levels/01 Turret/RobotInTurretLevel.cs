@@ -17,6 +17,7 @@ public class RobotInTurretLevel : MonoBehaviour
         animator = GetComponent<Animator>();
         turret = FindAnyObjectByType<Turret>();
         executor = FindAnyObjectByType<Executor>();
+        transform.LookAt(turret.transform.position);
     }
 
     private void Update()
@@ -25,11 +26,9 @@ public class RobotInTurretLevel : MonoBehaviour
             return;
 
         animator.SetBool("Walk_Anim", true);
-
-        transform.LookAt(turret.transform.position);
         transform.position = Vector3.MoveTowards(transform.position, turret.transform.position, speed * Time.deltaTime);
 
-        if (Vector3.Distance(transform.position, turret.transform.position) < 10f)
+        if (Vector3.Distance(transform.position, turret.transform.position) < 5f)
         {
             gameObject.SetActive(false);
             turret.gameObject.SetActive(false);
