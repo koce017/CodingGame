@@ -31,13 +31,13 @@ public class ExecutorInTurretLevel : Executor
     {
         var b = new BuiltinBag();
 
+        b.RegisterVariable(PigeonType.Int, "ROBOT_COUNT", true, robots.Length);
         b.RegisterVariable(PigeonType.Float, "TURRET_X", true, turret.transform.position.x);
         b.RegisterVariable(PigeonType.Float, "TURRET_Y", true, turret.transform.position.y);
-        b.RegisterVariable(PigeonType.Int, "ROBOT_COUNT", true, turret.RobotCount());
         
-        b.RegisterFunction(PigeonType.Float, "robot_x", turret.RobotX, PigeonType.Int);
-        b.RegisterFunction(PigeonType.Float, "robot_y", turret.RobotX, PigeonType.Int);
-        b.RegisterFunction(PigeonType.Void, "shoot", turret.Shoot, PigeonType.Int);
+        b.RegisterFunction(PigeonType.Void, "shoot", Shoot, PigeonType.Int);
+        b.RegisterFunction(PigeonType.Float, "robot_x", RobotX, PigeonType.Int);
+        b.RegisterFunction(PigeonType.Float, "robot_y", RobotX, PigeonType.Int);
         
         b.RegisterFunction(PigeonType.Float, "sqrt", Sqrt, PigeonType.Float);
 
@@ -54,4 +54,24 @@ public class ExecutorInTurretLevel : Executor
         return Mathf.Sqrt((float)args[0]);
     }
 
+    public object RobotX(object[] args)
+    {
+        return robots[(int)args[0]].transform.position.x;
+    }
+
+    public object RobotY(object[] args)
+    {
+        return robots[(int)args[0]].transform.position.y;
+    }
+
+    public int RobotCount()
+    {
+        return robots.Length;
+    }
+
+    public object Shoot(object[] args)
+    {
+        turret.AddTarget(robots[(int)args[0]]);
+        return null;
+    }
 }

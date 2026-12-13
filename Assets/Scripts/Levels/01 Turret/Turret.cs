@@ -84,25 +84,12 @@ public class Turret : MonoBehaviour
         gameObject.SetActive(true);
     }
 
-    public object RobotX(object[] args)
+    public void AddTarget(RobotInTurretLevel robot)
     {
-        return robots[(int)args[0]].transform.position.x;
-    }
-
-    public object RobotY(object[] args)
-    {
-        return robots[(int)args[0]].transform.position.y;
-    }
-
-    public int RobotCount()
-    {
-        return robots.Length;
-    }
-
-    public object Shoot(object[] args)
-    {
-        targets.Enqueue(robots[(int)args[0]]);
-        return null;
+        if (!targets.Contains(robot) && robot.gameObject.activeSelf)
+            targets.Enqueue(robot);
+        else
+            Debug.LogWarning($"Robot {robot.name} is already targeted or destroyed.");
     }
 }
 

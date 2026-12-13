@@ -1,6 +1,5 @@
 ﻿using UnityEngine;
 
-
 public class RobotInTurretLevel : MonoBehaviour
 {
     public float speed = 10f;

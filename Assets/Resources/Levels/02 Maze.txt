@@ -17,7 +17,7 @@
  * void move_left();
  * void move_right();
  *
- * string get_tile(int col, int row);
+ * string get_tile(int col, int row); // Wall, Ground, Spawner, Exit
  *
  * void print(any message);
  */
