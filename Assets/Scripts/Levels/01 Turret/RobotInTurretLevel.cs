@@ -2,11 +2,14 @@
 
 public class RobotInTurretLevel : MonoBehaviour
 {
-    public float speed = 10f;
+    private int id;
+    
+    [SerializeField] private float speed = 10f;
 
     private Turret turret;
     private Animator animator;
     private Executor executor;
+    private PigeonCodeEditor codeEditor;
 
     private Vector3 spawnPosition;
 
@@ -17,6 +20,7 @@ public class RobotInTurretLevel : MonoBehaviour
         turret = FindAnyObjectByType<Turret>();
         executor = FindAnyObjectByType<Executor>();
         transform.LookAt(turret.transform.position);
+        codeEditor = FindAnyObjectByType<PigeonCodeEditor>(FindObjectsInactive.Include);
     }
 
     private void Update()
@@ -34,11 +38,25 @@ public class RobotInTurretLevel : MonoBehaviour
         }
     }
 
+    private void OnGUI()
+    {
+        if (codeEditor.gameObject.activeSelf)
+            return;
+        GUI.contentColor = Color.red;
+        Vector3 screenPos = Camera.main.WorldToScreenPoint(transform.position + Vector3.up * 2f);
+        GUI.Label(new Rect(screenPos.x, Screen.height - screenPos.y, 200, 30), id.ToString());
+        GUI.contentColor = Color.white;
+    }
+
     public void Reset()
     {
         gameObject.SetActive(true);
         transform.position = spawnPosition;
         animator.SetBool("Walk_Anim", false);
     }
-}
 
+    public void SetId(int id)
+    {
+        this.id = id;
+    }
+}
