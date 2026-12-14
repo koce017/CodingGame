@@ -5,10 +5,10 @@
  *
  * int START_COL;
  * int START_ROW;
-
+ *
  * int EXIT_COL;
  * int EXIT_ROW;
- 
+ *
  * int LEVEL_WIDTH;
  * int LEVEL_HEIGHT;
  *

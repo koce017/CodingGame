@@ -2,10 +2,10 @@ using UnityEngine;
 
 public class EditButton : MonoBehaviour
 {
-    public GameObject codeEditor;
+    [SerializeField] private PigeonCodeEditor codeEditor;
 
     public void OnClick()
     {
-        codeEditor.SetActive(true);
+        codeEditor.Open();
     }
 }

@@ -2,10 +2,10 @@ using UnityEngine;
 
 public class CancelButton : MonoBehaviour
 {
-    public GameObject codeEditor;
+    [SerializeField] private PigeonCodeEditor codeEditor;
 
     public void OnClick()
     {
-        codeEditor.SetActive(false);
+        codeEditor.Cancel();
     }
 }

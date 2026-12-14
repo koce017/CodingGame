@@ -1,30 +1,37 @@
+using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
 public class PigeonCodeEditor : MonoBehaviour
 {
-    private PlayButton playButton;
-    private InGameCodeEditor.CodeEditor inGameCodeEditor;
-    
-    public string Code { get; set; }
+    [SerializeField] private TMP_InputField inputField;
 
-    void Awake()
+    private string code = string.Empty;
+
+    public void Init()
     {
-        playButton = FindAnyObjectByType<PlayButton>();
-        inGameCodeEditor = GetComponent<InGameCodeEditor.CodeEditor>();
-        Code = Resources.Load<TextAsset>($"Levels/{SceneManager.GetActiveScene().name}").text;
+        inputField.text = Resources.Load<TextAsset>(SceneManager.GetActiveScene().name).text;
+    }
+
+    public void Open()
+    {
+        code = inputField.text;
+        gameObject.SetActive(true);
+    }
+
+    public void Save()
+    {
         gameObject.SetActive(false);
     }
 
-    void OnEnable()
+    public void Cancel()
     {
-        playButton.gameObject.SetActive(false);
-        inGameCodeEditor.Text = Code;
-        inGameCodeEditor.InputField.Select();
+        inputField.text = code;
+        gameObject.SetActive(false);
     }
 
-    void OnDisable()
+    public string GetCode()
     {
-        playButton.gameObject.SetActive(true);
+        return inputField.text;
     }
 }

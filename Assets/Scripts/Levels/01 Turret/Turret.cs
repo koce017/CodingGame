@@ -5,20 +5,18 @@ using UnityEngine.SceneManagement;
 
 public class Turret : MonoBehaviour
 {
-    public Transform firePoint;
-
-    private float lastShoot;
-    private RobotInTurretLevel[] robots;
+    [SerializeField] private Transform firePoint;
 
     private int killedRobots;
+    private RobotInTurretLevel[] robots;
     private RobotInTurretLevel currentTarget;
     private readonly Queue<RobotInTurretLevel> targets = new();
 
     private Executor executor;
-
     private LineRenderer lineRenderer;
 
-    internal readonly float FireDelay = 1f;
+    private float lastShoot;
+    private readonly float FireDelay = 1f;
 
     void Start()
     {
@@ -104,4 +102,3 @@ public class Turret : MonoBehaviour
             Debug.LogWarning($"Robot {robot.name} is already targeted or destroyed.");
     }
 }
-

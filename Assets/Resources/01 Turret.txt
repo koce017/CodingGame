@@ -6,11 +6,12 @@
  * float TURRET_X;
  * float TURRET_Y;
  *
- * int ROBOT_COUNT; 
+ * int ROBOT_COUNT;
+ * void shoot(int robotIndex);
  * float robot_x(int robotIndex);
  * float robot_y(int robotIndex);
- * void shoot(int robotIndex);
  *
+ * float sqrt(float n);
  * void print(any message);
  */
 

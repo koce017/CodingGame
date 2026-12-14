@@ -6,7 +6,7 @@ public class ExecutorInMazeLevel : Executor
 {
     public GameObject robotPrefab;
     public LevelLoader levelLoader;
-    
+
     internal override void Run()
     {
         base.Run();
@@ -49,6 +49,6 @@ public class ExecutorInMazeLevel : Executor
         b.RegisterFunction(PigeonType.Void, "print", Print, PigeonType.String);
         b.RegisterFunction(PigeonType.Void, "print", Print, PigeonType.Bool);
 
-        Execute(new Interpreter(codeEditor.Code, b));
+        Execute(new Interpreter(codeEditor.GetCode(), b));
     }
 }

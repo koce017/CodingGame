@@ -2,14 +2,8 @@ using UnityEngine;
 
 public class StopButton : MonoBehaviour
 {
-    private Executor executor;
-    private PlayButton playButton;
-
-    private void Awake()
-    {
-        executor = FindAnyObjectByType<Executor>();
-        playButton = FindAnyObjectByType<PlayButton>(FindObjectsInactive.Include);
-    }
+    [SerializeField] private Executor executor;
+    [SerializeField] private PlayButton playButton;
 
     public void OnClick()
     {

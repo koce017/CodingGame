@@ -2,13 +2,13 @@ using UnityEngine;
 
 public class PlayButton : MonoBehaviour
 {
-    private Executor executor;
-    private StopButton stopButton;
+    [SerializeField] private Executor executor;
+    [SerializeField] private StopButton stopButton;
+    [SerializeField] private PigeonCodeEditor codeEditor;
 
     private void Awake()
     {
-        executor = FindAnyObjectByType<Executor>();
-        stopButton = FindAnyObjectByType<StopButton>(FindObjectsInactive.Include);
+        codeEditor.Init();
     }
 
     public void OnClick()
