@@ -1,21 +1,21 @@
-using TMPro;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
 public class PigeonCodeEditor : MonoBehaviour
 {
-    [SerializeField] private TMP_InputField inputField;
+    private InGameCodeEditor.CodeEditor inGameCodeEditor;
 
     private string code = string.Empty;
 
     public void Init()
     {
-        inputField.text = Resources.Load<TextAsset>(SceneManager.GetActiveScene().name).text;
+        inGameCodeEditor = GetComponent<InGameCodeEditor.CodeEditor>();
+        inGameCodeEditor.Text = Resources.Load<TextAsset>(SceneManager.GetActiveScene().name).text;
     }
 
     public void Open()
     {
-        code = inputField.text;
+        code = inGameCodeEditor.Text;
         gameObject.SetActive(true);
     }
 
@@ -26,12 +26,12 @@ public class PigeonCodeEditor : MonoBehaviour
 
     public void Cancel()
     {
-        inputField.text = code;
+        inGameCodeEditor.Text = code;
         gameObject.SetActive(false);
     }
 
     public string GetCode()
     {
-        return inputField.text;
+        return inGameCodeEditor.Text;
     }
 }
