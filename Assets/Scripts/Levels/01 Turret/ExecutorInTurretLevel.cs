@@ -35,7 +35,7 @@ public class ExecutorInTurretLevel : Executor
 
         b.RegisterVariable(PigeonType.Int, "ROBOT_COUNT", true, robots.Length);
         b.RegisterVariable(PigeonType.Float, "TURRET_X", true, turret.transform.position.x);
-        b.RegisterVariable(PigeonType.Float, "TURRET_Y", true, turret.transform.position.y);
+        b.RegisterVariable(PigeonType.Float, "TURRET_Y", true, turret.transform.position.z);
         
         b.RegisterFunction(PigeonType.Void, "shoot", Shoot, PigeonType.Int);
         b.RegisterFunction(PigeonType.Float, "robot_x", RobotX, PigeonType.Int);
@@ -63,7 +63,7 @@ public class ExecutorInTurretLevel : Executor
 
     public object RobotY(object[] args)
     {
-        return robots[(int)args[0]].transform.position.y;
+        return robots[(int)args[0]].transform.position.z;
     }
 
     public int RobotCount()
