@@ -29,8 +29,11 @@ public class RobotInTurretLevel : MonoBehaviour
             return;
 
         animator.SetBool("Walk_Anim", true);
-        transform.position = Vector3.MoveTowards(transform.position, turret.transform.position, speed * Time.deltaTime);
 
+        // move toward another object's position while keeping its own Y height unchanged
+        Vector3 targetPosition = new Vector3(turret.transform.position.x, transform.position.y, turret.transform.position.z);
+        transform.position = Vector3.MoveTowards(transform.position, targetPosition, speed * Time.deltaTime);
+        
         if (Vector3.Distance(transform.position, turret.transform.position) < 5f)
         {
             gameObject.SetActive(false);
