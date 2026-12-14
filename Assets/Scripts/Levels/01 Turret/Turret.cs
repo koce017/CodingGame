@@ -56,11 +56,23 @@ public class Turret : MonoBehaviour
     private void Shoot(RobotInTurretLevel target)
     {
         ++killedRobots;
-        transform.LookAt(target.transform.position);
+        RotateTowards(target);
         lineRenderer.SetPosition(0, firePoint.position);
         lineRenderer.SetPosition(1, new Vector3(target.transform.position.x, firePoint.position.y, target.transform.position.z));
         StartCoroutine(ShootLaser());
         target.gameObject.SetActive(false);
+    }
+
+    private void RotateTowards(RobotInTurretLevel target)
+    {
+        Vector3 direction = target.transform.position - transform.position; 
+        direction.y = 0;
+
+        if (direction != Vector3.zero)
+        {
+            Quaternion lookRotation = Quaternion.LookRotation(direction);
+            transform.rotation = Quaternion.Euler(transform.eulerAngles.x, lookRotation.eulerAngles.y + 90f, transform.eulerAngles.z);
+        }
     }
 
     private IEnumerator ShootLaser()
