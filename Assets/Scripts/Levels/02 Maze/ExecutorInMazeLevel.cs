@@ -1,15 +1,12 @@
 using UnityEngine;
 using Kostic017.Pigeon;
 using Kostic017.Pigeon.Symbols;
-using System.Collections.Generic;
 
 public class ExecutorInMazeLevel : Executor
 {
     public GameObject robotPrefab;
     public LevelLoader levelLoader;
-
-    private readonly Dictionary<string, object> globals = new();
-
+    
     internal override void Run()
     {
         base.Run();
@@ -22,8 +19,9 @@ public class ExecutorInMazeLevel : Executor
     internal override void Stop()
     {
         base.Stop();
-        globals.Clear();
-        Destroy(FindAnyObjectByType<RobotInMazeLevel>().gameObject);
+        var robot = FindAnyObjectByType<RobotInMazeLevel>();
+        if (robot != null)
+            Destroy(robot.gameObject);
     }
 
     internal void StartExecution(RobotInMazeLevel robot)
