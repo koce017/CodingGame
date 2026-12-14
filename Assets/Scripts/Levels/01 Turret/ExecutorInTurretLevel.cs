@@ -39,7 +39,7 @@ public class ExecutorInTurretLevel : Executor
         b.RegisterVariable(PigeonType.Int, "ROBOT_COUNT", true, robots.Length);
         b.RegisterFunction(PigeonType.Void, "shoot", Shoot, PigeonType.Int);
         b.RegisterFunction(PigeonType.Float, "robot_x", RobotX, PigeonType.Int);
-        b.RegisterFunction(PigeonType.Float, "robot_y", RobotX, PigeonType.Int);
+        b.RegisterFunction(PigeonType.Float, "robot_y", RobotY, PigeonType.Int);
 
         b.RegisterFunction(PigeonType.Float, "sqrt", Sqrt, PigeonType.Float);
         b.RegisterFunction(PigeonType.Void, "print", Print, PigeonType.Int);
