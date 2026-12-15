@@ -11,8 +11,6 @@ public class ExecutorInTurretLevel : Executor
     {
         turret = FindAnyObjectByType<Turret>();
         robots = FindObjectsByType<RobotInTurretLevel>();
-        for (int i = 0; i < robots.Length; i++)
-            robots[i].SetId(i);
     }
 
     internal override void Run()

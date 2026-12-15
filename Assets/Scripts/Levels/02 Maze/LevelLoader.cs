@@ -10,7 +10,7 @@ public class LevelLoader : MonoBehaviour
 
     internal Maze Maze { get; private set; }
 
-    void Awake()
+    private void Awake()
     {
         Maze = new Maze(map.width, map.height);
 

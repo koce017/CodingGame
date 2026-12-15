@@ -18,7 +18,7 @@ public class Turret : MonoBehaviour
     private float lastShoot;
     private readonly float FireDelay = 1f;
 
-    void Start()
+    private void Start()
     {
         lastShoot = Time.time;
         lineRenderer = GetComponent<LineRenderer>();
@@ -26,7 +26,7 @@ public class Turret : MonoBehaviour
         executor = FindAnyObjectByType<ExecutorInTurretLevel>();
     }
 
-    void Update()
+    private void Update()
     {
         if (!executor.IsRunning)
             return;
@@ -66,7 +66,7 @@ public class Turret : MonoBehaviour
         Vector3 direction = target.transform.position - transform.position; 
         direction.y = 0;
 
-        if (direction != Vector3.zero)
+        if (direction.sqrMagnitude > 0.001f)
         {
             Quaternion lookRotation = Quaternion.LookRotation(direction);
             transform.rotation = Quaternion.Euler(transform.eulerAngles.x, lookRotation.eulerAngles.y + 90f, transform.eulerAngles.z);
