@@ -91,6 +91,7 @@ public class Turret : MonoBehaviour
     {
         targets.Clear();
         killedRobots = 0;
+        currentTarget = null;
         gameObject.SetActive(true);
     }
 
